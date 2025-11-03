@@ -14,14 +14,11 @@ void setup(void)
   auto cfg = M5.config();
 
   M5.begin(cfg);
+  M5.Display.setRotation(1);
+  M5.Display.setFont(&lgfxJapanGothicP_12);
+  M5.Display.setTextSize(2);
+
   setupWiFi();
-
-  M5.Displays(0).setTextSize(1);
-
-  int display_width = M5.Displays(0).width();
-  int display_height = M5.Displays(0).height();
-  M5.Displays(0).printf("width: %d\n", display_width);
-  M5.Displays(0).printf("height: %d\n", display_height);
 }
 
 void loop(void)
@@ -46,6 +43,11 @@ void loop(void)
 
       M5.Log.printf("温度: %s\n", temp.c_str());
       M5.Log.printf("湿度: %s\n", humi.c_str());
+
+      M5.Display.clear();
+      M5.Display.setCursor(0, 0);
+      M5.Display.printf("温度:%s\n", temp.c_str());
+      M5.Display.printf("湿度:%s\n", humi.c_str());
     } else {
       M5.Log.print("JSONのdeserializeに失敗: ");
       M5.Log.println(error.c_str());
