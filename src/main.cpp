@@ -1,6 +1,8 @@
 #include <M5Unified.h>
+#include <HTTPClient.h>
 
 #include "wifi_setup.h"
+#include "secrets/nature_remo.h"
 
 void setup(void)
 {
@@ -21,5 +23,25 @@ void setup(void)
 
 void loop(void)
 {
-  sleep(1);
+  String url = "https://api.nature.global/1/devices";
+  HTTPClient httpClient;
+  httpClient.begin(url);
+  httpClient.addHeader("Authorization", String("Bearer ") + String(NATURE_REMO_API_TOKEN));
+
+  M5.Log.println("client get");
+  int status_code = httpClient.GET();
+  if( status_code == 200 ){
+    String response = httpClient.getString();
+    M5.Log.println("response:");
+    M5.Log.printf("%s\n", response.c_str());
+  }else {
+    String response = httpClient.getString();
+    M5.Log.printf("failed: %d\n", status_code);
+    M5.Log.printf("%s\n", response.c_str());
+  }
+
+  M5.Log.println("client end");
+  httpClient.end();
+
+  sleep(60);
 }

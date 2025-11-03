@@ -1,6 +1,6 @@
 ## secrets
 
-Wi-Fi用設定
+### Wi-Fi用設定
 
 ```
 cp src/wifi_configs.cpp.example src/wifi_configs.cpp
@@ -10,3 +10,13 @@ cp src/wifi_configs.cpp.example src/wifi_configs.cpp
 
 - `WIFI_SSID`
 - `WIFI_PASSWORD`
+
+### Nature remo用設定
+
+```
+cp src/nature_remo.cpp.example src/nature_remo.cpp
+```
+
+以下を適切な値に設定しておく。
+
+- `NATURE_REMO_API_TOKEN`
