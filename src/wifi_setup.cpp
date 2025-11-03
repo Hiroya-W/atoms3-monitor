@@ -1,8 +1,7 @@
-#include "wifi_setup.h"
-
-#include <Arduino.h>
+#include <M5Unified.h>
 #include <time.h>
 
+#include "wifi_setup.h"
 #include "secrets/wifi_configs.h"
 
 static struct tm timeInfo;
@@ -10,20 +9,20 @@ static const char NTP_PRIMARY[] = "ntp.nict.jp";
 static const char NTP_SECONDARY[] = "ntp.jst.mfeed.ad.jp";
 
 void WiFiStationConnected(WiFiEvent_t event, WiFiEventInfo_t info) {
-    Serial.println("Connected to AP successfully!");
+    M5.Log.println("Connected to AP successfully!");
 }
 
 void WiFiGotIP(WiFiEvent_t event, WiFiEventInfo_t info) {
-    Serial.println("WiFi connected");
-    Serial.print("IP address: ");
-    Serial.println(IPAddress(info.got_ip.ip_info.ip.addr));
+    M5.Log.println("WiFi connected");
+    M5.Log.print("IP address: ");
+    M5.Log.printf("%s\n", IPAddress(info.got_ip.ip_info.ip.addr).toString().c_str());
 }
 
 void WiFiStationDisconnected(WiFiEvent_t event, WiFiEventInfo_t info) {
-    Serial.println("Disconnected from WiFi access point");
-    Serial.print("WiFi lost connection. Reason: ");
-    Serial.println(info.wifi_sta_disconnected.reason);
-    Serial.println("Trying to Reconnect");
+    M5.Log.println("Disconnected from WiFi access point");
+    M5.Log.print("WiFi lost connection. Reason: ");
+    M5.Log.printf("%s\n", info.wifi_sta_disconnected.reason);
+    M5.Log.println("Trying to Reconnect");
     if (strcmp(WIFI_SSID, "eduroam") == 0) {
         WiFi.begin(WIFI_SSID, WPA2_AUTH_PEAP, EAP_IDENTITY, EAP_USERNAME, EAP_PASSWORD);
     } else {
@@ -32,9 +31,9 @@ void WiFiStationDisconnected(WiFiEvent_t event, WiFiEventInfo_t info) {
 }
 
 void setupWiFi() {
-    Serial.println("Starting wifi");
-    Serial.print("Connecting to network: ");
-    Serial.println(WIFI_SSID);
+    M5.Log.println("Starting wifi");
+    M5.Log.print("Connecting to network: ");
+    M5.Log.println(WIFI_SSID);
 
     WiFi.disconnect(true);
     WiFi.onEvent(WiFiStationConnected, WiFiEvent_t::ARDUINO_EVENT_WIFI_STA_CONNECTED);
@@ -50,18 +49,18 @@ void setupWiFi() {
         WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
     }
 
-    Serial.println("Connecting to WiFi");
+    M5.Log.println("Connecting to WiFi");
     while (WiFi.status() != WL_CONNECTED) {
         delay(500);
-        Serial.print(".");
+        M5.Log.print(".");
     }
-    Serial.println();
+    M5.Log.println();
 
     configTime(9 * 3600L, 0, NTP_PRIMARY, NTP_SECONDARY);
-    Serial.println("Waiting on time sync...");
+    M5.Log.println("Waiting on time sync...");
     while (time(nullptr) < 1510644967) {
         delay(10);
     }
     getLocalTime(&timeInfo);
-    Serial.printf("%04d/%02d/%02d %02d:%02d:%02d\n", timeInfo.tm_year + 1900, timeInfo.tm_mon + 1, timeInfo.tm_mday, timeInfo.tm_hour, timeInfo.tm_min, timeInfo.tm_sec);
+    M5.Log.printf("%04d/%02d/%02d %02d:%02d:%02d\n", timeInfo.tm_year + 1900, timeInfo.tm_mon + 1, timeInfo.tm_mday, timeInfo.tm_hour, timeInfo.tm_min, timeInfo.tm_sec);
 }
